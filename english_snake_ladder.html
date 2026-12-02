@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6c5ce7">
+<title>English Snake & Ladder</title>
+<style>
+:root{--ink:#25304a;--purple:#6c5ce7;--pink:#ff6b9a;--yellow:#ffd166;--green:#55c99a;--blue:#55b8f5;--paper:#fffdf7}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:linear-gradient(135deg,#fff1c9,#ffe1ed 48%,#dff5ff);min-height:100vh}
+header{text-align:center;padding:20px 12px 10px}h1{margin:0;color:#5142c7;font-size:clamp(1.65rem,5vw,2.7rem);line-height:1.1}header p{margin:8px 0 0;font-weight:600;color:#65708b}
+main{max-width:1180px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:16px}
+.panel{background:rgba(255,255,255,.9);border:3px solid white;border-radius:22px;box-shadow:0 8px 24px #6655a51c;padding:14px}
+.board-wrap{position:relative;width:100%;max-width:690px;margin:auto}
+#board{display:grid;grid-template-columns:repeat(10,1fr);aspect-ratio:1;border:4px solid #6c5ce7;border-radius:14px;overflow:hidden;background:white}
+.cell{position:relative;min-width:0;border:1px solid #ffffffa8;display:flex;align-items:flex-start;justify-content:flex-start;padding:3px;font-size:clamp(8px,1.4vw,13px);font-weight:800}
+.cell:nth-child(4n+1){background:#ffe6a7}.cell:nth-child(4n+2){background:#d8f5e7}.cell:nth-child(4n+3){background:#dcecff}.cell:nth-child(4n){background:#ffe0ed}
+.cell.special{outline:2px dashed #7966dc;outline-offset:-4px}
+.cell .num{opacity:.7}.tokens{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px;padding:3px}
+.token{width:clamp(12px,2.2vw,22px);height:clamp(12px,2.2vw,22px);border:2px solid white;border-radius:50%;box-shadow:0 1px 4px #26304a66;display:grid;place-items:center;color:white;font-size:clamp(7px,1vw,10px);font-weight:900;text-shadow:0 1px 2px #333}
+.path-art{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;overflow:visible}
+.side h2{margin:0 0 10px;font-size:1.2rem;color:#5142c7}
+.setup{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:700}.field input,.field select{border:2px solid #e2defd;border-radius:10px;padding:9px;font:inherit;color:var(--ink);background:white;min-width:0}
+.players{display:grid;gap:7px;margin:12px 0}.player{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:#f6f4ff;border:2px solid transparent}.player.active{border-color:var(--purple);background:#efedff}.swatch{width:20px;height:20px;border-radius:50%;border:2px solid white;box-shadow:0 1px 4px #0003;flex:none}.pname{font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pos{font-size:.8rem;color:#68718a;font-weight:700}
+button{border:0;border-radius:13px;padding:11px 14px;font:inherit;font-weight:800;cursor:pointer;transition:transform .12s,filter .12s}button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--purple);color:white;box-shadow:0 4px 0 #4939b4}.secondary{background:#e9e6ff;color:#5142c7}.rollarea{text-align:center;padding:12px;background:#fff8df;border-radius:16px;margin:12px 0}.dice{font-size:3.3rem;line-height:1.2;filter:drop-shadow(0 3px 0 #e4c77c)}#turnText{font-weight:900;font-size:1.05rem;margin:5px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+.status{background:#f0f9ff;border-radius:13px;padding:10px;font-size:.92rem;line-height:1.4;min-height:58px;margin-top:10px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;font-weight:700;color:#68718a;margin:10px 2px}.legend span{display:flex;align-items:center;gap:5px}
+.modal{position:fixed;inset:0;background:#1f254b99;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modal.show{display:flex}.dialog{background:white;border-radius:22px;padding:22px;max-width:440px;width:100%;box-shadow:0 18px 50px #10152b55;text-align:center}.tag{display:inline-block;background:#fff0b9;color:#795500;border-radius:30px;padding:5px 12px;font-size:.78rem;font-weight:900}.question{font-size:1.35rem;font-weight:900;margin:13px 0}.answers{display:grid;gap:8px}.answers button{background:#f0efff;color:#4437a5;border:2px solid #e0dcff}.answers button.correct{background:#d9f8e8;border-color:#55c99a;color:#176b49}.answers button.wrong{background:#ffe3e8;border-color:#ff8aa7;color:#9c2848}.feedback{min-height:26px;font-weight:800;margin:10px 0}.small{font-size:.8rem;color:#707991}.hidden{display:none!important}
+@media(max-width:780px){main{grid-template-columns:1fr;padding:8px}.panel{padding:10px}header{padding-top:16px}.board-panel{padding:8px}.cell{padding:2px}.side{order:2}}
+@media(min-width:781px){.side{align-self:start;position:sticky;top:12px}}
+</style>
+</head>
+<body>
+<header><h1>🐍 English Snake & Ladder 🪜</h1><p>Roll the dice, climb the ladders, and learn English together!</p></header>
+<main>
+<section class="panel board-panel">
+ <div class="board-wrap"><div id="board" aria-label="Snake and ladder board"></div>
+ <svg class="path-art" id="art" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg></div>
+ <div class="legend"><span>🪜 Ladder: climb up!</span><span>🐍 Snake: slide down!</span><span>⭐ Challenge: answer in English!</span></div>
+ <div class="small" style="text-align:center">Start at 1 • Reach 100 to win • Answer a question when you land on a ⭐ square</div>
+</section>
+<aside class="panel side">
+ <h2>🎮 Game setup</h2>
+ <div class="setup">
+  <label class="field">Number of players<select id="count"><option>5</option><option selected>6</option></select></label>
+  <label class="field">Game mode<select disabled><option>One device</option></select></label>
+ </div>
+ <div id="nameFields" class="setup" style="margin-top:9px"></div>
+ <div class="actions" style="margin-top:10px"><button class="secondary" id="startBtn">Start / Reset</button></div>
+ <h2 style="margin-top:16px">👧🧒 Players</h2>
+ <div id="players" class="players"></div>
+ <div class="rollarea">
+  <div class="dice" id="dice">🎲</div>
+  <div id="turnText">Set up your players!</div>
+  <button class="primary" id="rollBtn" disabled>ROLL THE DICE</button>
+ </div>
+ <div class="status" id="status" aria-live="polite">Add player names, then press Start / Reset.</div>
+ <div class="actions" style="margin-top:10px"><button class="secondary" id="howBtn">How to play</button><button class="secondary" id="soundBtn">🔊 Sound: On</button></div>
+</aside>
+</main>
+<div class="modal" id="questionModal"><div class="dialog">
+ <span class="tag" id="qTag">ENGLISH CHALLENGE ⭐</span><div class="question" id="qText">What is it?</div>
+ <div class="answers" id="answers"></div><div class="feedback" id="feedback"></div>
+ <button class="primary hidden" id="continueBtn">Continue</button>
+ <div class="small">Choose the best answer. You can ask your teacher for help!</div>
+</div></div>
+<div class="modal" id="infoModal"><div class="dialog"><div class="question">How to play 🎲</div><p>1. Take turns rolling the dice.</p><p>2. Move your token forward.</p><p>3. Land on a ladder to climb up, or a snake to slide down.</p><p>4. On ⭐ squares, answer an English question. Correct answer = stay. Try again if needed!</p><p>5. Reach square 100 exactly or higher to win.</p><button class="primary" id="closeInfo">Let's play!</button></div></div>
+<script>
+const colors=['#ff5b70','#3989f5','#25ad78','#a45be8','#ff9d32','#19aeb5'];
+const ladders={3:22,8:30,20:41,28:55,36:57,51:72,71:92,80:99};
+const snakes={17:7,_parts:0,29:12,47:26,62:19,64:44,87:24,93:73,98:79};
+const challenges=[6,14,24,33,42,53,60,69,76,84,90,96];
+const questions=[
+ {q:'What is the English word for “apel”?',a:['Apple','Banana','Orange'],c:0},
+ {q:'Which animal says “meow”?',a:['Dog','Cat','Cow'],c:1},
+ {q:'What color is the sun in this picture? ☀️',a:['Blue','Yellow','Green'],c:1},
+ {q:'Complete: “Good ____!” (in the morning)',a:['Night','Morning','Bye'],c:1},
+ {q:'What is “buku” in English?',a:['Book','Bag','Pen'],c:0},
+ {q:'Which one is a fruit?',a:['Carrot','Mango','Potato'],c:1},
+ {q:'How many fingers are on one hand?',a:['Five','Seven','Ten'],c:0},
+ {q:'What is “kucing” in English?',a:['Rabbit','Bird','Cat'],c:2},
+ {q:'Choose the correct greeting when you leave.',a:['Goodbye!','Good morning!','Thank you!'],c:0},
+ {q:'What is the opposite of “big”?',a:['Tall','Small','Long'],c:1},
+ {q:'Which one can fly?',a:['Fish','Bird','Cow'],c:1},
+ {q:'What is “merah” in English?',a:['Red','Green','Purple'],c:0},
+ {q:'Complete: “My name ___ Ana.”',a:['am','is','are'],c:1},
+ {q:'What do you wear on your feet?',a:['Shoes','Hat','Shirt'],c:0},
+ {q:'What is “air” in English?',a:['Milk','Water','Rice'],c:1},
+ {q:'Which shape has three sides?',a:['Circle','Square','Triangle'],c:2}
+];
+let players=[],turn=0,locked=false,sound=true,audioCtx=null;
+const $=id=>document.getElementById(id);
+function makeNameFields(){let n=+$('count').value,old=[...document.querySelectorAll('.nameInput')].map(x=>x.value);$('nameFields').innerHTML='';for(let i=0;i<n;i++){let l=document.createElement('label');l.className='field';l.textContent='Player '+(i+1);let inp=document.createElement('input');inp.className='nameInput';inp.maxLength=12;inp.placeholder='Name';inp.value=old[i]||'Player '+(i+1);l.append(inp);$('nameFields').append(l)}}
+function cellCoords(num){let row=Math.floor((num-1)/10),col=(num-1)%10;if(row%2===1)col=9-col;return{x:col*100+50,y:950-row*100}}
+function drawBoard(){let b=$('board');b.innerHTML='';for(let row=9;row>=0;row--){let nums=[];for(let col=0;col<10;col++){let n=row*10+(row%2===0?col+1:10-col);nums.push(n)}for(let n of nums){let d=document.createElement('div');d.className='cell'+(challenges.includes(n)?' special':'');d.dataset.num=n;d.innerHTML='<span class="num">'+n+(challenges.includes(n)?' ⭐':'')+'</span><div class="tokens"></div>';b.append(d)}}drawArt()}
+function drawArt(){let svg=$('art');let s='';for(let [a,b] of Object.entries(ladders)){let p=cellCoords(+a),q=cellCoords(+b);let dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy),ox=-dy/len*18,oy=dx/len*18;s+=`<line x1="${p.x+ox}" y1="${p.y+oy}" x2="${q.x+ox}" y2="${q.y+oy}" stroke="#a66a32" stroke-width="12" stroke-linecap="round"/><line x1="${p.x-ox}" y1="${p.y-oy}" x2="${q.x-ox}" y2="${q.y-oy}" stroke="#a66a32" stroke-width="12" stroke-linecap="round"/>`;for(let t=.15;t<.95;t+=.2){let x=p.x+dx*t,y=p.y+dy*t;s+=`<line x1="${x+ox}" y1="${y+oy}" x2="${x-ox}" y2="${y-oy}" stroke="#f4c27a" stroke-width="9"/>`}}
+for(let [a,b] of Object.entries(snakes)){if(a==='_parts')continue;let p=cellCoords(+a),q=cellCoords(+b),mx=(p.x+q.x)/2+45,my=(p.y+q.y)/2-5;s+=`<path d="M ${p.x} ${p.y} Q ${mx} ${my} ${q.x} ${q.y}" fill="none" stroke="#21a879" stroke-width="19" stroke-linecap="round"/><circle cx="${p.x}" cy="${p.y}" r="13" fill="#16875f"/><circle cx="${p.x-5}" cy="${p.y-4}" r="3" fill="white"/><circle cx="${p.x+5}" cy="${p.y-4}" r="3" fill="white"/>`}
+svg.innerHTML=s}
+function renderPlayers(){let list=$('players');list.innerHTML='';players.forEach((p,i)=>{let d=document.createElement('div');d.className='player'+(i===turn&&!p.done?' active':'');d.innerHTML=`<span class="swatch" style="background:${p.color}"></span><span class="pname">${escapeHtml(p.name)}</span><span class="pos">${p.done?'🏆 WINNER':p.pos+'/100'}</span>`;list.append(d)});document.querySelectorAll('.tokens').forEach(t=>t.innerHTML='');players.forEach((p,i)=>{if(p.pos<1)return;let t=document.querySelector(`.cell[data-num="${p.pos}"] .tokens`);if(t){let dot=document.createElement('span');dot.className='token';dot.style.background=p.color;dot.textContent=i+1;t.append(dot)}});$('turnText').textContent=players.length?(players[turn].done?'Game finished!':players[turn].name+"'s turn"):'Set up your players!';$('rollBtn').disabled=!players.length||locked||players.some(p=>p.done)}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function say(text){$('status').textContent=text}
+function tone(freq=440,dur=.12){if(!sound)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.connect(g);g.connect(audioCtx.destination);g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
+function start(){let n=+$('count').value;players=[...document.querySelectorAll('.nameInput')].slice(0,n).map((x,i)=>({name:x.value.trim()||'Player '+(i+1),pos:1,color:colors[i],done:false}));turn=0;locked=false;$('dice').textContent='🎲';$('rollBtn').disabled=false;renderPlayers();say('The game is ready! '+players[0].name+', roll the dice!')}
+function nextTurn(){turn=(turn+1)%players.length;while(players[turn].done)turn=(turn+1)%players.length;locked=false;renderPlayers();say("Now it's "+players[turn].name+"'s turn. Roll the dice!")}
+function askQuestion(onCorrect){locked=true;let q=questions[Math.floor(Math.random()*questions.length)];$('qText').textContent=q.q;$('qTag').textContent='ENGLISH CHALLENGE ⭐';$('feedback').textContent='';$('continueBtn').classList.add('hidden');let box=$('answers');box.innerHTML='';q.a.forEach((a,i)=>{let btn=document.createElement('button');btn.textContent=a;btn.onclick=()=>{if(box.dataset.answered)return;box.dataset.answered='1';if(i===q.c){btn.classList.add('correct');$('feedback').textContent='🌟 Great job! Correct answer!';tone(660);setTimeout(()=>{$('questionModal').classList.remove('show');locked=false;onCorrect()},850)}else{btn.classList.add('wrong');$('feedback').textContent='Good try! The answer is '+q.a[q.c]+'.';tone(180);[...box.children][q.c].classList.add('correct');$('continueBtn').classList.remove('hidden');$('continueBtn').onclick=()=>{$('questionModal').classList.remove('show');locked=false;onCorrect()}}};box.append(btn)});$('questionModal').classList.add('show')}
+function roll(){if(locked||!players.length)return;locked=true;$('rollBtn').disabled=true;let count=0,interval=setInterval(()=>{$('dice').textContent=['⚀','⚁','⚂','⚃','⚄','⚅'][Math.floor(Math.random()*6)];tone(250+Math.random()*200,.04);if(++count>9){clearInterval(interval);let dice=Math.floor(Math.random()*6)+1;$('dice').textContent=['⚀','⚁','⚂','⚃','⚄','⚅'][dice-1];move(dice)}},75)}
+function move(dice){let p=players[turn],old=p.pos,target=Math.min(100,old+dice);p.pos=target;renderPlayers();say(p.name+' rolled '+dice+' and moved to square '+target+'.');tone(500);let finish=()=>{if(p.pos===100){p.done=true;renderPlayers();$('qText').textContent='🎉 '+p.name+' wins!';$('qTag').textContent='CHAMPION';$('answers').innerHTML='<p>Fantastic! You are the English Snake & Ladder champion!</p>'; $('feedback').textContent='';$('continueBtn').classList.remove('hidden');$('continueBtn').textContent='Play again';$('continueBtn').onclick=()=>{$('questionModal').classList.remove('show');start()};$('questionModal').classList.add('show');say('🏆 '+p.name+' is the winner!');return}if(challenges.includes(p.pos)){askQuestion(()=>{renderPlayers();nextTurn()});return}nextTurn()};
+if(ladders[p.pos]){let from=p.pos;p.pos=ladders[from];renderPlayers();say('🪜 Ladder! '+p.name+' climbed from '+from+' to '+p.pos+'!');tone(780);setTimeout(finish,650)}else if(snakes[p.pos]){let from=p.pos;p.pos=snakes[from];renderPlayers();say('🐍 Oh no! '+p.name+' slid from '+from+' to '+p.pos+'.');tone(200);setTimeout(finish,650)}else finish()}
+$('count').addEventListener('change',makeNameFields);$('startBtn').onclick=start;$('rollBtn').onclick=roll;$('howBtn').onclick=()=>$('infoModal').classList.add('show');$('closeInfo').onclick=()=>$('infoModal').classList.remove('show');$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'🔊 Sound: On':'🔇 Sound: Off';if(sound)tone()};makeNameFields();drawBoard();
+</script>
+</body></html>
